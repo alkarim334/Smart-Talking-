@@ -9,7 +9,7 @@ Kejelasan latar overlay <input id="op" type="range" min="10" max="100" value="80
 <div id="box" style="padding:10px;border-radius:12px;background:rgba(30,36,80,.8)"><small>TEMAN</small><p id="q">-</p><small>JAWABAN EN</small><p id="en" style="font-size:1.2em">-</p><small>ARTINYA</small><p id="id">-</p></div>
 <script>
 const $=i=>el[i],el={};document.querySelectorAll('[id]').forEach(e=>el[e.id]=e);
-let token='',history=[],buf='',timer;
+let token='',history=[],buf='',pending='',timer;
 for(const k of['url','key','email','cv']){$(k).value=localStorage.getItem('ov_'+k)||'';$(k).oninput=()=>localStorage.setItem('ov_'+k,$(k).value)}
 const say=t=>$('st').textContent=t;
 let refresh='';
@@ -31,7 +31,7 @@ $('open').onclick=async()=>{
  w.document.body.style.cssText='margin:0;background:#0d1024;color:#fff;font:15px system-ui';
  w.document.body.append($('box'));w.onkeydown=hide;w.onpagehide=()=>document.body.append($('box'))};
 async function answer(){
- const text=buf.trim();buf='';if(!text||!token)return;say('AI mikir...');
+ const text=(buf+pending).trim();buf='';pending='';if(!text||!token)return;$('q').textContent=text;$('en').textContent='...';$('id').textContent='...';say('AI mikir...');
  try{const a=await post('/functions/v1/jawab',{text,profil:$('cv').value,riwayat:history.slice(-4)},true);
   $('en').textContent=a.jawaban_en;$('id').textContent=a.jawaban_id;history.push({teman:text,saya:a.jawaban_en});say('Mendengarkan...')}
  catch(e){say(e.message)}}
@@ -44,7 +44,7 @@ $('cap').onclick=async()=>{
   if(!track){s.getTracks().forEach(t=>t.stop());return say('Tidak ada audio. Pilih tab Meet dan nyalakan bagikan audio.')}
   const rec=new R();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;e.results[i].isFinal?buf+=t+' ':live+=t}
-   $('q').textContent=(buf+live).slice(-400);clearTimeout(timer);if(!live)timer=setTimeout(answer,1200)};
+   clearTimeout(timer);if(live)say('Mendengarkan...');timer=setTimeout(answer,live?4000:1800);if(live)pending=live;else pending=''};
   let fatal=false;
   rec.onerror=e=>{if(e.error!=='no-speech'){fatal=['not-allowed','service-not-allowed','language-not-supported'].includes(e.error);say({network:'Sinyal jelek, mencoba lagi...','not-allowed':'Izin ditolak. Izinkan di ikon gembok.','language-not-supported':'Bahasa tidak didukung browser ini.','audio-capture':'Audio tidak tertangkap. Klik tombol 2 lagi.'}[e.error]||'Menyambung ulang...')}};
   const go=()=>{if(track.readyState!=='live')return say('Berbagi audio berhenti. Klik tombol 2 lagi.');try{rec.start(track)}catch(e){if(e.name!=='InvalidStateError')say('Gagal mulai: '+e.message)}};
