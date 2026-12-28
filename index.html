@@ -1,0 +1,47 @@
+<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Overlay Ngobrol</title>
+<style>body{font:16px system-ui;max-width:560px;margin:auto;padding:16px;background:#0d1024;color:#fff}input,textarea,button{box-sizing:border-box;width:100%;padding:10px;margin:4px 0;font:inherit;border-radius:8px;border:0}button{background:#4a55d8;color:#fff}</style>
+<input id="url" placeholder="Supabase URL (https://xxx.supabase.co)"><input id="key" placeholder="Anon / publishable key"><input id="email" placeholder="Email"><input id="pass" type="password" placeholder="Password">
+<button id="login">Login</button>
+<textarea id="cv" rows="6" placeholder="CV / profil lu"></textarea>
+Kejelasan latar overlay <input id="op" type="range" min="10" max="100" value="80">
+<button id="open">1. Buka Overlay</button><button id="cap">2. Tangkap Suara Meeting (centang bagikan audio)</button>
+<p id="st">Pakai Chrome / Edge versi baru di laptop. Alt+H: sembunyikan isi.</p>
+<div id="box" style="padding:10px;border-radius:12px;background:rgba(30,36,80,.8)"><small>TEMAN</small><p id="q">-</p><small>JAWABAN EN</small><p id="en" style="font-size:1.2em">-</p><small>ARTINYA</small><p id="id">-</p></div>
+<script>
+const $=i=>el[i],el={};document.querySelectorAll('[id]').forEach(e=>el[e.id]=e);
+let token='',history=[],buf='',timer;
+for(const k of['url','key','email','cv']){$(k).value=localStorage[k]||'';$(k).oninput=()=>localStorage[k]=$(k).value}
+const say=t=>$('st').textContent=t;
+async function post(path,body,auth){
+ const r=await fetch($('url').value.trim().replace(/\/(rest\/v1)?\/?$/,'')+path,{method:'POST',headers:{apikey:$('key').value.trim(),'Content-Type':'application/json',...auth&&{Authorization:'Bearer '+token}},body:JSON.stringify(body)});
+ if(!r.ok)throw Error(r.status+' '+(await r.text()).slice(0,200));return r.json()}
+$('login').onclick=async()=>{try{token=(await post('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value})).access_token;say('Login berhasil')}catch(e){say(e.message)}};
+$('op').oninput=()=>$('box').style.background=`rgba(30,36,80,${$('op').value/100})`;
+const hide=e=>{if(e.altKey&&e.code==='KeyH')$('box').style.visibility=$('box').style.visibility?'':'hidden'};
+onkeydown=hide;
+$('open').onclick=async()=>{
+ if(!window.documentPictureInPicture)return say('Browser ini tidak mendukung jendela melayang');
+ const w=await documentPictureInPicture.requestWindow({width:420,height:320});
+ w.document.body.style.cssText='margin:0;background:#0d1024;color:#fff;font:15px system-ui';
+ w.document.body.append($('box'));w.onkeydown=hide;w.onpagehide=()=>document.body.append($('box'))};
+async function answer(){
+ const text=buf.trim();buf='';if(!text||!token)return;say('AI mikir...');
+ try{const a=await post('/functions/v1/jawab',{text,profil:$('cv').value,riwayat:history.slice(-4)},true);
+  $('en').textContent=a.jawaban_en;$('id').textContent=a.jawaban_id;history.push({teman:text,saya:a.jawaban_en});say('Mendengarkan...')}
+ catch(e){say(e.message)}}
+$('cap').onclick=async()=>{
+ const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!token)return say('Login dulu');if(!R)return say('Browser tidak mendukung pengenal suara');
+ try{
+  const s=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
+  const track=s.getAudioTracks()[0];
+  if(!track){s.getTracks().forEach(t=>t.stop());return say('Tidak ada audio. Pilih tab Meet dan nyalakan bagikan audio.')}
+  const rec=new R();rec.lang='en-US';rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;e.results[i].isFinal?buf+=t+' ':live+=t}
+   $('q').textContent=(buf+live).slice(-400);clearTimeout(timer);if(!live)timer=setTimeout(answer,1200)};
+  let fatal=false;
+  rec.onerror=e=>{if(e.error!=='no-speech'){fatal=e.error!=='network';say('Error: '+e.error)}};
+  rec.onend=()=>{if(track.readyState==='live'&&!fatal)setTimeout(()=>rec.start(track),300);else say($('st').textContent+' (berhenti)')};
+  rec.start(track);say('Mendengarkan...')
+ }catch(e){say(e.message)}};
+</script></html>
