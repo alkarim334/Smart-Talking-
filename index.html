@@ -10,7 +10,7 @@ Kejelasan latar overlay <input id="op" type="range" min="10" max="100" value="80
 <script>
 const $=i=>el[i],el={};document.querySelectorAll('[id]').forEach(e=>el[e.id]=e);
 let token='',history=[],buf='',timer;
-for(const k of['url','key','email','cv']){$(k).value=localStorage[k]||'';$(k).oninput=()=>localStorage[k]=$(k).value}
+for(const k of['url','key','email','cv']){$(k).value=localStorage.getItem('ov_'+k)||'';$(k).oninput=()=>localStorage.setItem('ov_'+k,$(k).value)}
 const say=t=>$('st').textContent=t;
 async function post(path,body,auth){
  const r=await fetch($('url').value.trim().replace(/\/(rest\/v1)?\/?$/,'')+path,{method:'POST',headers:{apikey:$('key').value.trim(),'Content-Type':'application/json',...auth&&{Authorization:'Bearer '+token}},body:JSON.stringify(body)});
