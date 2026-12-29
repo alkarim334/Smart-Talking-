@@ -60,3 +60,7 @@ Zip LENGKAP dipakai kalau mau isi ulang repo: unggah semua isinya dengan cara sa
 3. AI ON: "okay thank you" tidak dijawab; "What is your duty as AB?" dijawab otomatis, lamanya tertulis di label jawaban.
 4. Coba id-id, id-en, en-id satu per satu.
 5. Bahasa: layar aplikasi Android (13+) menampilkan status en dan id. Kalau belum ada: **Setelan HP > Aplikasi > Google > pengenalan suara offline (nama menu beda tiap HP) > Semua > unduh Indonesia**. Di laptop: Chrome **⋮ > Setelan > Bahasa > Tambahkan bahasa**. Setelah update aplikasi tidak ada unduhan bahasa dari aplikasi.
+
+## Scan Live Caption / Interpreter (Android)
+1. Perbarui fungsi `jawab` di Supabase (untuk mode Terjemahkan). 2. MULAI DENGARKAN. 3. Ketuk bubble **● AI** (tepi layar) > **Scan Live Caption** / **Scan Interpreter** > izinkan rekam layar (**Mulai sekarang**). 4. Geser kotak dengan **✥** (kiri atas), atur ukuran dengan **↘** (kanan bawah). Panel dan bubble jangan menutupi kotak. 5. Ketuk **Jawaban AI: OFF** jadi ON. 6. Fungsi Jawab/Terjemahkan diganti di menu bubble. **Mikrofon** di menu menghentikan scan.
+EN: tap the bubble, choose a scan source, allow screen capture, drag ✥ to move and ↘ to resize the box, turn AI answer ON.
