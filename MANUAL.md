@@ -64,3 +64,9 @@ Zip LENGKAP dipakai kalau mau isi ulang repo: unggah semua isinya dengan cara sa
 ## Scan Live Caption / Interpreter (Android)
 1. Perbarui fungsi `jawab` di Supabase (untuk mode Terjemahkan). 2. MULAI DENGARKAN. 3. Ketuk bubble **● AI** (tepi layar) > **Scan Live Caption** / **Scan Interpreter** > izinkan rekam layar (**Mulai sekarang**). 4. Geser kotak dengan **✥** (kiri atas), atur ukuran dengan **↘** (kanan bawah). Panel dan bubble jangan menutupi kotak. 5. Ketuk **Jawaban AI: OFF** jadi ON. 6. Fungsi Jawab/Terjemahkan diganti di menu bubble. **Mikrofon** di menu menghentikan scan.
 EN: tap the bubble, choose a scan source, allow screen capture, drag ✥ to move and ↘ to resize the box, turn AI answer ON.
+
+### Kunci & sembunyikan kotak
+Tombol **🔓** di kanan atas kotak: ketuk untuk mengunci sekaligus menyembunyikan, ketuk **🔒** untuk membuka. Menu bubble **Kotak terlihat** mengatur 80/50/25%. **Fungsi: Terjemahkan** bekerja walau Jawaban AI OFF dan memakai kuota Gemini.
+
+## v2.2
+Fungsi **Terjemahkan**: mesin di perangkat (APK: ML Kit; web laptop: Chrome), tanpa token; paket bahasa diunduh sekali. Fungsi **Jawab**: Gemini mengoreksi, menjawab, dan menerjemahkan dalam satu request. Basa-basi (oke, good, let's move on) tidak dikirim. Web: pilih **Fungsi** di atas **Kepekaan**; APK: menu bubble.
