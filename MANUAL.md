@@ -65,8 +65,16 @@ Zip LENGKAP dipakai kalau mau isi ulang repo: unggah semua isinya dengan cara sa
 1. Perbarui fungsi `jawab` di Supabase (untuk mode Terjemahkan). 2. MULAI DENGARKAN. 3. Ketuk bubble **● AI** (tepi layar) > **Scan Live Caption** / **Scan Interpreter** > izinkan rekam layar (**Mulai sekarang**). 4. Geser kotak dengan **✥** (kiri atas), atur ukuran dengan **↘** (kanan bawah). Panel dan bubble jangan menutupi kotak. 5. Ketuk **Jawaban AI: OFF** jadi ON. 6. Fungsi Jawab/Terjemahkan diganti di menu bubble. **Mikrofon** di menu menghentikan scan.
 EN: tap the bubble, choose a scan source, allow screen capture, drag ✥ to move and ↘ to resize the box, turn AI answer ON.
 
-### Kunci & sembunyikan kotak
-Tombol **🔓** di kanan atas kotak: ketuk untuk mengunci sekaligus menyembunyikan, ketuk **🔒** untuk membuka. Menu bubble **Kotak terlihat** mengatur 80/50/25%. **Fungsi: Terjemahkan** bekerja walau Jawaban AI OFF dan memakai kuota Gemini.
+## Uji Alat (web)
+1. Buka video interview di tab lain, jangan diputar.
+2. Di halaman aplikasi (kolom kiri) buka **Uji Alat** > **Mulai uji (bagikan tab)** > pilih tab video > nyalakan **bagikan audio tab** > **Bagikan**.
+3. Tunggu status **SIAP, putar videonya**, lalu putar video.
+4. Tandai tiap baris **Benar** atau **Salah**. Ringkasan di atas daftar menunjukkan delay awal dan jumlah sesuai / di luar materi.
+5. Selesai: **Matikan** di panel.
 
-## v2.2
-Fungsi **Terjemahkan**: mesin di perangkat (APK: ML Kit; web laptop: Chrome), tanpa token; paket bahasa diunduh sekali. Fungsi **Jawab**: Gemini mengoreksi, menjawab, dan menerjemahkan dalam satu request. Basa-basi (oke, good, let's move on) tidak dikirim. Web: pilih **Fungsi** di atas **Kepekaan**; APK: menu bubble.
+**Start (EN):** status shows **Preparing...** then **READY, play the video**. If sound is present but no text for 5 seconds, speech recognition restarts by itself. Tool Test: click **Mulai uji**, share the video tab with audio, then mark each line.
+
+## Scanner AI (APK)
+Tap bubble > pilih **Fungsi: Jawab pertanyaan** atau **Fungsi: Terjemahkan** > **▣ Scanner AI** > izinkan rekam layar > geser kotak ke teks. Untuk jawaban, **Jawaban AI** harus ON. Pilihan ganda: soal dan semua opsi (A. B. atau A) B)) harus masuk kotak.
+
+**Scanner AI (EN):** tap the bubble, choose **Mode: Answer questions** or **Mode: Translate**, tap **▣ Scanner AI**, allow screen capture, then move the box over the text. For multiple choice, keep the question and all options inside the box.

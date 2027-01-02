@@ -44,10 +44,9 @@ button[data-off]{opacity:.55;border-style:dashed}
 <details open><summary>Profil dan materi</summary>
 <textarea id="cv" rows="6" placeholder="CV / profil dan materi"></textarea>
 </details><label id="lm" for="mode">Bahasa interview</label><select id="mode"><option value="id-id">Indonesia → Indonesia</option><option value="id-en">Indonesia → English</option><option value="en-id">English → Indonesia</option><option value="en-en">English → English</option></select>
-<label id="lf" for="fungsi">Fungsi</label><select id="fungsi"><option value="jawab">Jawab / Answer (Gemini)</option><option value="terjemah">Terjemahkan / Translate (tanpa token)</option></select>
 <label id="ls" for="peka">Kepekaan</label><select id="peka"><option value="1">Hemat / Saver</option><option value="2">Seimbang / Balanced</option><option value="3">Sensitif / Sensitive</option></select>
 <button id="ui"></button><button id="open">1. Buka Overlay</button><button id="cap">2. Tangkap Suara (bagikan audio tab)</button>
-<details id="setd"><summary>Pengaturan</summary><p>Shortcut: Alt+J jeda/lanjut, Alt+A jawaban AI, Alt+G auto scroll, Alt+S simple, Alt+K kecilkan, Alt+H sembunyikan isi.</p><div id="set"></div></details></section><div id="right">
+<details id="uji" open><summary>Uji Alat</summary><button id="tes">Mulai uji (bagikan tab)</button><div id="hasil"></div></details><details id="setd"><summary>Pengaturan</summary><p>Shortcut: Alt+J jeda/lanjut, Alt+A jawaban AI, Alt+G auto scroll, Alt+S simple, Alt+K kecilkan, Alt+H sembunyikan isi.</p><div id="set"></div></details></section><div id="right">
 <div id="panel"><div id="orb" role="status">● Login dulu</div><div id="texts" aria-live="polite"></div><button id="down" class="full" hidden>↓ ke bawah</button>
 <button id="hold" class="full">🎤 TAHAN UNTUK JEDA</button><div class="r full"><button id="ai"></button><button id="gulir"></button></div>
 <div class="r full"><button id="kecil">A−</button><button id="besar">A+</button><button id="hapus">Hapus layar</button></div>
@@ -61,13 +60,13 @@ for(const k of['url','key','email','cv']){$(k).value=get(k,'');$(k).oninput=()=>
 const T=(i,e)=>get('ui','id')==='en'?e:i;
 const say=(t,c='')=>{$('orb').textContent='● '+t;$('orb').className=c};
 put('ai','OFF');
-for(const[k,d]of[['mode','en-en'],['peka','2'],['fungsi','jawab']]){$(k).value=get(k,d);$(k).onchange=()=>put(k,$(k).value)}
+for(const[k,d]of[['mode','en-en'],['peka','2']]){$(k).value=get(k,d);$(k).onchange=()=>put(k,$(k).value)}
 let L=['en','en'],seq=0,last=null,lastAns='',dead=new Set();
 const norm=t=>t.toLowerCase().replace(/[^a-z0-9 ?]/g,' ').replace(/\s+/g,' ').trim();
-const FILL=/^((that s (great|good|fair|nice|interesting)|great answer|nice answer|good answer|jawaban bagus|let s (move on|continue)|move on|next question|kita lanjut|lanjut|mantap|keren|sip|excellent|perfect|awesome|interesting|wonderful|fantastic|got it|understood|no problem|sure|ok|okay|oke|good|great|nice|alright|all right|i see|yes|no|ya|iya|baik|bagus|siap|thanks|thank you|terima kasih|next|selanjutnya|very)\b ?)+$/;
+const FILL=/^((ok|okay|oke|good|great|nice|alright|all right|i see|yes|no|ya|iya|baik|bagus|siap|thanks|thank you|terima kasih|next|selanjutnya|very)\b ?)+$/;
 const QW='(what|why|how|when|where|who|which|can you|could you|would you|will you|do you|did you|does|are you|is there|is it|have you|tell me|describe|explain|give me|walk me|apa|apakah|bagaimana|gimana|kenapa|mengapa|kapan|dimana|di mana|siapa|berapa|bisakah|bisa|jelaskan|ceritakan|sebutkan|coba)';
 function isQ(t){const n=norm(t),p=+get('peka','2');if(!n||FILL.test(n.replace(/\?/g,'').trim()))return false;
- const s=n.replace(/^((ok|okay|so|now|and|well|alright|baik|oke|nah|lalu|terus|good|great|nice|thank you|thanks|i see) )+/,'');
+ const s=n.replace(/^((ok|okay|so|now|and|well|alright|baik|oke|nah|lalu|terus) )+/,'');
  if(/\?$/.test(t.trim())||RegExp('^'+QW+'\\b').test(s))return true;
  if(p>1&&RegExp('\\b'+QW+'\\b').test(s))return true;return p>2&&s.split(' ').length>2}
 const hang=t=>/\b(and|or|if|because|the|a|an|of|to|with|when|dan|atau|kalau|jika|karena|yang|untuk|dengan|saat)$/.test(norm(t));
@@ -107,7 +106,7 @@ $('setting').onclick=()=>{window.focus();($('setd').open=true,$('set').scrollInt
 $('down').onclick=()=>{$('texts').scrollTop=1e9;$('down').hidden=true};
 function signed(t){put('ai','OFF');apply();token=t.access_token;refresh=t.refresh_token;put('rt',refresh);$('pass').value='';$('acc').open=false;say(T('Siap. Klik 1 lalu 2.','Ready. Click 1 then 2.'))}
 if(get('rt',''))post('/auth/v1/token?grant_type=refresh_token',{refresh_token:get('rt','')}).then(signed).catch(()=>say(T('Sesi habis, login lagi','Session expired, log in again'),'off'));
-$('login').onclick=async()=>{try{const t=await post('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value});signed(t)}catch(e){say(e.message,'off')}};
+$('login').onclick=async()=>{if('Translator'in window)translate('hello',document.createElement('p'));try{const t=await post('/auth/v1/token?grant_type=password',{email:$('email').value.trim(),password:$('pass').value});signed(t)}catch(e){say(e.message,'off')}};
 $('open').onclick=async()=>{
  if(!window.documentPictureInPicture)return say('Browser ini tidak mendukung jendela melayang','off');
  pip=await documentPictureInPicture.requestWindow({width:+get('w',380),height:+get('h',660)});
@@ -119,33 +118,38 @@ function line(t){const[pre,cls,label]=KINDS.find(k=>t.startsWith(k[0]))||KINDS.a
  p.textContent=pre==='ID '?t.slice(3).trim():t.slice(t.indexOf('\n')+1);p.className=cls;p.dataset.label=label;p.title='Klik untuk salin';
  p.onclick=()=>(pip||window).navigator.clipboard.writeText(p.textContent).then(()=>{p.classList.add('ok');setTimeout(()=>p.classList.remove('ok'),1200)}).catch(()=>{});
  $('texts').append(p);while($('texts').children.length>100)$('texts').firstChild.remove();return p}
-function reply(s){const m=s.match(/^\[(.*?)\]\s*\(Question: (.*)\)\n([\s\S]*)$/);if(!m)return line('JAWABAN EN\n'+s);
+function reply(s){const m=s.match(/^\[(.*?)\]\s*\(Question: (.*)\)\n([\s\S]*)$/);if(!m)return line('JAWABAN EN\n'+s);if(uji){if(m[1].includes('DI LUAR MATERI'))uji.out++;else if(m[1].includes('SESUAI MATERI'))uji.in++;sum()}
  line((m[1].startsWith('SESUAI')?'CEK OK':'CEK')+'\n'+m[1]);line('MAKSUD\n'+m[2]);const p=line('JAWABAN EN\n'+m[3]);focus=p;return p}
 function scrollFocus(){if(on('gulir')&&focus)$('texts').scrollTop+=focus.getBoundingClientRect().top-$('texts').getBoundingClientRect().top;else $('down').hidden=false}
- const TR={};
-function pair(){const[a,b]=get('mode','en-en').split('-');const to=b!==a?b:a==='en'?'id':'en';return[to==='id'?'en':'id',to]}
-function translator(){const[from,to]=pair();return TR[to]=TR[to]||Translator.create({sourceLanguage:from,targetLanguage:to}).catch(e=>{delete TR[to];throw e})}
-async function translate(t){const p=line('ARTINYA\n...');p.dataset.label=T('Terjemahan','Translation');
- try{p.textContent=await(await translator()).translate(t)}catch(e){p.textContent=T('Penerjemah Chrome tidak tersedia. Pakai Chrome terbaru di laptop.','Chrome translator unavailable. Use the latest desktop Chrome.')}scrollFocus()}
+async function translate(t,p){try{tr=tr||await Translator.create({sourceLanguage:'en',targetLanguage:'id'});p.textContent=await tr.translate(t);return true}catch(e){p.remove();return false}}
 function held(p,text){let h;const run=()=>{clearTimeout(h);ask(text,true)};p.oncontextmenu=e=>{e.preventDefault();run()};p.onpointerdown=()=>h=setTimeout(run,600);p.onpointerup=p.onpointerleave=()=>clearTimeout(h)}
 function ask(text,manual){
- if(!manual&&get('fungsi','jawab')==='terjemah'){focus=line('PERTANYAAN\n'+text);focus.dataset.label=T('Terbaca','Read');translate(text);return}
  const n=norm(text),now=Date.now(),ai=on('ai');
  const join=!manual&&last&&now-last.at<5000&&/^(and|also|or|including|especially|dan|juga|atau|termasuk|terutama)\b/.test(n);
  const q=manual||join||(isQ(text)&&!echo(text));
  if(!manual&&q&&last&&last.n===n&&now-last.at<20000)return;
- focus=line('PERTANYAAN\n'+text);focus.dataset.label=q?T('Pertanyaan','Question'):T('Terdengar (tekan lama untuk jawab)','Heard (hold to answer)');if(!q)focus.className='heard';held(focus,text);
+ focus=line('PERTANYAAN\n'+text);focus.dataset.label=q?T('Pertanyaan','Question'):T('Terdengar (tekan lama untuk jawab)','Heard (hold to answer)');if(!q)focus.className='heard';held(focus,text);if(uji)row(text,q);
+ let tl=null;if(L[0]==='en'&&on('idsoal')&&'Translator'in window){const p=line('ID  ...');tl=translate(text,p)}
  scrollFocus();if(!ai||!q)return;
  if(join){dead.add(last.id);text=last.text+' '+text}
- const id=++seq;last={id,n:norm(text),text,at:now};chain=chain.then(()=>answer(text,id))}
-async function answer(text,id){
+ const id=++seq;last={id,n:norm(text),text,at:now};chain=chain.then(()=>answer(text,id,tl))}
+async function answer(text,id,tl){
  if(dead.has(id))return;say(T('AI berpikir...','AI thinking...'),'busy');const t0=Date.now();
- try{const want=L[0]==='en'&&on('idsoal');
+ try{const want=L[0]==='en'&&on('idsoal')&&!(tl&&await tl);
   const a=await post('/functions/v1/jawab',{text,profil:$('cv').value,riwayat:history.slice(-4),tanya:L[0],jawab:L[1],tanya_id:want,arti:L[1]==='en'&&on('idjwb')},true);
   if(dead.has(id))return;history.push({teman:text,saya:a.jawaban_en});if(want&&a.tanya_id)line('ID  '+a.tanya_id);
   lastAns=a.jawaban_en.replace(/^[\s\S]*?\(Question:.*\)\n/,'');const p=reply(a.jawaban_en);p.dataset.label+=' · '+((Date.now()-t0)/1000).toFixed(1)+'s';
   if(a.jawaban_id)line('ARTINYA\n'+a.jawaban_id);say(T('Jawaban siap, mendengarkan...','Answer ready, listening...'));scrollFocus()}
  catch(e){line('ERROR\n'+e.message);say(T('Mendengarkan...','Listening...'))}}
+let ac,iv,ready=false,lastText=0,uji=null;
+function sum(){if(uji)uji.head.textContent=`Suara masuk: ${uji.sound??'-'} dtk | Teks pertama: ${uji.text??'-'} dtk | Delay awal: ${uji.sound&&uji.text?(uji.text-uji.sound).toFixed(1):'-'} dtk | Benar ${uji.b}, Salah ${uji.s} | Sesuai materi ${uji.in}, Di luar ${uji.out}`}
+function mark(k){if(uji&&!uji[k]){uji[k]=((Date.now()-uji.t0)/1000).toFixed(1);sum()}}
+function row(text,q){const u=uji,p=document.createElement('p');p.textContent=`${((Date.now()-u.t0)/1000).toFixed(0)} dtk ${q?'Pertanyaan':'Terdengar'}: ${text} `;let v;
+ for(const[k,n]of[['b','Benar'],['s','Salah']]){const x=document.createElement('button');x.textContent=n;x.style.width='auto';x.onclick=()=>{if(v)u[v]--;v=k;u[k]++;p.style.color=k==='b'?'#7cffb2':'#ff7a86';sum()};p.append(x)}u.list.append(p)}
+function watch(t){clearInterval(iv);ac?.close();ac=new AudioContext();ac.resume();const an=ac.createAnalyser();ac.createMediaStreamSource(new MediaStream([t])).connect(an);const d=new Uint8Array(an.fftSize);let since=0,quiet=0;
+ iv=setInterval(()=>{if(!rec||muted){since=0;return}an.getByteTimeDomainData(d);const now=Date.now();
+  if(d.some(v=>Math.abs(v-128)>4)){mark('sound');quiet=0;since=since||now;if(now-Math.max(since,lastText)>5000){since=now;rec.abort()}}else if(++quiet>10)since=0},200)}
+$('tes').onclick=()=>{uji={t0:Date.now(),b:0,s:0,in:0,out:0,head:document.createElement('p'),list:document.createElement('div')};$('hasil').replaceChildren(uji.head,uji.list);sum();$('cap').onclick()};
 function flush(){const t=buf.trim();buf='';if(t)ask(t)}
 function go(){if(!rec||muted)return;if(track.readyState!=='live')return stop('Berbagi audio berhenti. Klik tombol 2 lagi.');try{rec.start(track)}catch(e){if(e.name!=='InvalidStateError')say(e.message,'off')}}
 function stop(msg){const r=rec;rec=null;clearTimeout(timer);buf='';r?.abort();track?.stop();say(msg||'Dimatikan','off')}
@@ -155,21 +159,23 @@ $('hold').onpointerup=$('hold').onpointercancel=()=>{muted=false;if(buf)timer=se
 $('cap').onclick=async()=>{
  const S=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!token)return say('Login dulu','off');if(!S)return say('Browser tidak mendukung pengenal suara','off');
- if(get('fungsi','jawab')==='terjemah'&&'Translator'in window)translator().catch(()=>{});
+ if('Translator'in window)translate('hello',document.createElement('p'));
  try{const m=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});
   if(!m.getAudioTracks()[0]){m.getTracks().forEach(t=>t.stop());return say('Tidak ada audio. Pilih tab dan nyalakan bagikan audio.','off')}
   if(rec)stop();track=m.getAudioTracks()[0];rec=new S();L=get('mode','en-en').split('-');rec.lang=L[0]==='id'?'id-ID':'en-US';rec.continuous=true;rec.interimResults=true;
+  ready=false;lastText=0;if(uji)uji.t0=Date.now();
+  rec.onaudiostart=()=>{if(!ready){ready=true;say(T('SIAP, putar videonya','READY, play the video'))}};
   let fatal=false;
-  rec.onresult=e=>{let live=false;for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)buf+=e.results[i][0].transcript+' ';else live=true}
+  rec.onresult=e=>{lastText=Date.now();mark('text');let live=false;for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)buf+=e.results[i][0].transcript+' ';else live=true}
    clearTimeout(timer);say(T('Mendengarkan...','Listening...'));if(!live)timer=setTimeout(flush,wait(buf))};
   rec.onerror=e=>{if(['not-allowed','service-not-allowed','language-not-supported'].includes(e.error)){fatal=true;say('Pengenal suara ditolak: '+e.error,'off');if(e.error==='language-not-supported')line('ERROR\n'+T('Bahasa '+rec.lang+' belum ada. Di Chrome: menu ⋮ (kanan atas) > Setelan > Bahasa > Tambahkan bahasa, lalu buka ulang Chrome.','Language '+rec.lang+' is missing. In Chrome: ⋮ (top right) > Settings > Languages > Add languages, then restart Chrome.'))}else if(e.error==='network')say('Sinyal jelek, mencoba lagi...')};
   rec.onend=()=>{if(buf){clearTimeout(timer);timer=setTimeout(flush,wait(buf))}if(!fatal)setTimeout(go,300)};
-  track.onended=()=>stop('Berbagi audio berhenti. Klik tombol 2 lagi.');go();say(T('Mendengarkan...','Listening...'))
+  track.onended=()=>stop('Berbagi audio berhenti. Klik tombol 2 lagi.');say(T('Menyiapkan...','Preparing...'),'busy');watch(track);go()
  }catch(e){say(e.name==='NotAllowedError'?'Berbagi dibatalkan.':e.message,'off')}};
 const keys={KeyA:()=>$('ai').click(),KeyG:()=>$('gulir').click(),KeyS:()=>$('panel').classList.toggle('simple'),KeyK:()=>$($('panel').classList.contains('mini')?'orb':'mini').click(),KeyH:()=>{const p=$('panel');p.style.visibility=p.style.visibility?'':'hidden'},KeyJ:()=>muted?$('hold').onpointerup():(muted=true,clearTimeout(timer),rec?.abort(),say('DIJEDA (Alt+J lanjut)','off'))};
 function hotkey(e){if(e.altKey&&keys[e.code]){e.preventDefault();if(!e.repeat)keys[e.code]()}}
 onkeydown=hotkey;
-function lang(){const M={login:['Login','Log in'],open:['1. Buka Overlay','1. Open Overlay'],cap:['2. Tangkap Suara (bagikan audio tab)','2. Capture Audio (share tab audio)'],hold:['🎤 TAHAN UNTUK JEDA','🎤 HOLD TO PAUSE'],simple:['Simple','Simple'],setting:['Setting','Settings'],mini:['Kecilkan','Minimize'],stop:['Matikan','Turn off'],hapus:['Hapus layar','Clear'],lm:['Bahasa interview','Interview language'],lf:['Fungsi','Mode'],ls:['Kepekaan tangkap pertanyaan','Question sensitivity'],ui:['Bahasa aplikasi: Indonesia','App language: English']};
+function lang(){const M={login:['Login','Log in'],open:['1. Buka Overlay','1. Open Overlay'],cap:['2. Tangkap Suara (bagikan audio tab)','2. Capture Audio (share tab audio)'],hold:['🎤 TAHAN UNTUK JEDA','🎤 HOLD TO PAUSE'],simple:['Simple','Simple'],setting:['Setting','Settings'],mini:['Kecilkan','Minimize'],stop:['Matikan','Turn off'],hapus:['Hapus layar','Clear'],lm:['Bahasa interview','Interview language'],ls:['Kepekaan tangkap pertanyaan','Question sensitivity'],ui:['Bahasa aplikasi: Indonesia','App language: English']};
  for(const k in M)$(k).textContent=T(...M[k]);document.querySelectorAll('summary').forEach((s,i)=>s.textContent=T(['Akun','Profil dan materi','Pengaturan'][i],['Account','Profile and material','Settings'][i]))}
 $('ui').onclick=()=>{put('ui',T('en','id'));lang();apply()};
 lang();apply();
